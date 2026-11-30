@@ -146,7 +146,7 @@ try {
       if (v === null || v > 4) big.push(`${w}x${h}:${v === null ? "題なし" : "+" + Math.round(v) + "px"}`); }
     check("ホームの題は縦長の画面でも縦に伸びない（820×1180・390×844・1280×800）", big.length === 0, big.join(" ")); await c.close(); }
   await p.evaluate(() => localStorage.clear()); await p.reload(); await p.waitForTimeout(200); check("はじめての練習が始まったその場で「見た」が残る", await p.evaluate(() => { return Object.keys(localStorage).some((k) => { try { return JSON.parse(localStorage.getItem(k)).tut === true; } catch { return false; } }); })); await firstClose(p);
-  check("ホーム：題・今日の道のボタン・文字の大きさ3段・見やすさ・引き継ぎ", await p.locator("h1.title").textContent() === "町の道順" && await p.locator("#go-d").count() && await p.locator("[data-fs]").count() === 3 && await p.locator("[data-a11y-open]").count() && await p.locator("[data-hk]").count());
+  check("ホーム：題・今日の道のボタン・見やすさ・引き継ぎ", await p.locator("h1.title").textContent() === "町の道順" && await p.locator("#go-d").count() && await p.locator("[data-fs]").count() === 0 && await p.locator("[data-a11y-open]").count() && await p.locator("[data-hk]").count());
   await p.click("#go-d");
   check("見る画面：道順のことば（○○の角を右）・もう一度見る・覚え方のコツ・目印の輪", await p.locator("#ways li").count() === 3 && /の角を(右|左)/.test(await p.locator("#ways").textContent()) && await p.locator("#again").count() && await p.locator("#tip").count() && await p.locator("#map .blk.ring").count() === 2);
   check("見る画面：道順の線が目的地まで出ている（動きを減らす設定ではすぐ全部）", (await p.getAttribute("#rt", "points")).split(" ").length === (await runOf(p, "d")).list[0].path.length);
@@ -321,7 +321,7 @@ try {
   const sz = await w.$eval("#map .nd", (n) => n.getBoundingClientRect().height);
   check("幅320px：6列の地図でも、交差点の間は44px以上・押せる丸は44px", gap >= 44 && sz >= 44 && (await w.evaluate(() => document.documentElement.scrollWidth)) <= 320, `間 ${gap} 丸 ${sz}`);
   await w.click("#back");
-  for (const fs of ["3"]) { await w.click(`[data-fs="${fs}"]`); }
+  for (const fs of ["3"]) { await w.evaluate((v) => fsSet(+v), fs); }
   check("文字「とても大きい」でも幅320pxで横にはみ出さない", (await w.evaluate(() => document.documentElement.scrollWidth)) <= 320);
   await w.context().close();
 
