@@ -35,7 +35,7 @@
   color-scheme:light;
 }
 html.a11y-fs1{font-size:18px}html.a11y-fs2{font-size:21px}html.a11y-fs3{font-size:24px}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-weight:500;overflow-x:clip;-webkit-tap-highlight-color:transparent;line-height:1.6}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-weight:500;overflow-x:clip;-webkit-tap-highlight-color:transparent;line-height:1.6;text-wrap:pretty}
 .wrap{max-width:520px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:12px 32px;display:flex;flex-direction:column;gap:14px;min-height:100vh;min-height:100dvh;box-sizing:border-box}
 header{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:52px}
 h1{font-weight:900;font-size:1.15rem;margin:0;letter-spacing:.04em;flex:1;min-width:0}
@@ -83,7 +83,7 @@ button.sub:disabled,button.main:disabled{opacity:.45;cursor:default}
 .ways li .e{font-size:1.4rem}
 .ways li b{color:var(--route2)}
 .tip{background:var(--paper);border:2px dashed var(--gold);border-radius:14px;padding:.7rem 1rem;font-size:.9rem;line-height:1.7}
-.tip b{color:var(--route2)}
+.tip b{color:var(--route2)}.nw{white-space:nowrap}
 .tip .ex{display:block;margin-top:.3rem;font-size:1.05rem;font-weight:700;color:var(--ink);word-break:keep-all;overflow-wrap:anywhere;text-wrap:balance}
 .msg{min-height:1.6rem;text-align:center;font-weight:700;font-size:1rem}
 .msg.ok{color:var(--ok2)}.msg.ng{color:var(--red2)}
@@ -111,7 +111,7 @@ button.sub:disabled,button.main:disabled{opacity:.45;cursor:default}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .stats div{background:var(--paper);border:2px solid var(--line);border-radius:14px;padding:8px 4px;text-align:center}
 .stats b{display:block;font-size:1.3rem}
-.stats small{color:var(--ink2);font-size:.75rem}
+.stats small{color:var(--ink2);font-size:.75rem;display:block;text-wrap:balance}
 .share{background:var(--paper);border-radius:14px;padding:12px;white-space:pre-line;font-size:1rem;line-height:1.7;text-align:center;border:2px solid var(--line)}
 .shares{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
 .shares a,.shares button{display:flex;align-items:center;justify-content:center;min-height:52px;border-radius:12px;border:2px solid var(--line);background:var(--paper);color:var(--ink);font-size:.9rem;font-weight:700;text-decoration:none;padding:0 6px;box-sizing:border-box;font-family:inherit;cursor:pointer}
@@ -1713,7 +1713,7 @@ function watchView(run, trip) {
   draw(`${headOf(run, tripLabel(run, trip))}${stepBar()}
     <p class="big" data-a11y-say>家から <b>${BY[trip.goal].e} ${BY[trip.goal].n}</b> へ</p>
     ${mapHtml(trip, { rings: hard ? [] : trip.turns.map((t) => t.m), flag: true })}
-    ${hard ? `<p class="note">上級は、道のりのことばが出ません。地図だけで覚えます。</p>` : `<ol class="ways" id="ways" data-a11y-say>${MM.words(trip).map((w) => `<li><span class="e" aria-hidden="true">${w.e}</span><span>${esc(w.s).replace(/(右|左)$/, "<b>$1</b>")}</span></li>`).join("")}</ol>`}
+    ${hard ? `<p class="note">上級は、道のりのことばが出ません。地図だけで覚えます。</p>` : `<ol class="ways" id="ways" data-a11y-say>${MM.words(trip).map((w) => `<li><span class="e" aria-hidden="true">${w.e}</span><span>${esc(w.s).replace(/(の角を)(右|左)$/, "<span class=\"nw\">$1<b>$2</b></span>").replace(/(右|左)$/, "<b>$1</b>")}</span></li>`).join("")}</ol>`}
     <div class="row"><button class="sub" id="again">もう一度見る</button></div>
     <div class="tip" id="tip">💡 覚え方のコツ：<b>${tip.t}</b><br>${tip.d}${ex ? `<span class="ex">${esc(ex)}</span>` : ""}</div>
     <button class="main ok" id="ready">覚えた！歩きはじめる</button>

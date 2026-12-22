@@ -330,6 +330,16 @@ try {
   check("覚え方のコツの例が、1字だけ次の行に落ちない（幅320px・文字とても大きい）", exTops && exTops.length >= 1 && exTops.every((l) => l.replace(/\s/g, "").length >= 2), JSON.stringify(exTops));
   await w.context().close();
 
+  // 3-8b 文の最後の行が1〜2字だけにならない（2026-12-22：幅320pxで「ラーメン屋の角／を右」・コツの説明の「ま／す。」と落ちていた。body の text-wrap:pretty）。ホームと「覚える」画面（今日の道・練習）を幅320・390pxで見る
+  { const bad = [];
+    for (const wd of [320, 390]) { const o = await newPage({ w: wd, time: "2026-11-05T03:00:00Z" }); await o.goto(url); await firstClose(o);
+      await o.evaluate(() => __mm.save((s) => { s.tut = true; }));
+      const scan = () => o.evaluate(() => { const out = []; for (const e of document.querySelectorAll("p,div,h1,h2,h3,li,span,small,label")) { if (!e.offsetParent || e.children.length > 3) continue; const tx = [...e.childNodes].filter((n) => n.nodeType === 3).map((n) => n.data).join(""); if (tx.trim().length < 6) continue; const tw = document.createTreeWalker(e, NodeFilter.SHOW_TEXT), q0 = {}; for (let t; (t = tw.nextNode());) for (let i = 0; i < t.length; i++) { const r = document.createRange(); r.setStart(t, i); r.setEnd(t, i + 1); const q = r.getClientRects()[0]; if (q && q.width > 0) (q0[Math.round(q.top)] = q0[Math.round(q.top)] || []).push(t.data[i]); } const ls = Object.keys(q0).sort((x, y) => x - y).map((k) => q0[k].join("").trim()); if (ls.length >= 2 && ls[ls.length - 1].length <= 2 && ls.join("").length >= 6) out.push(ls.join("¦").slice(0, 60)); } return [...new Set(out)]; });
+      await o.reload(); await o.waitForTimeout(200); for (const x of await scan()) bad.push(`${wd}px ホーム: ${x}`);
+      await o.click("#go-d"); await o.waitForTimeout(250); for (const x of await scan()) bad.push(`${wd}px 覚える: ${x}`);
+      await o.context().close(); }
+    check("ホームと「覚える」画面の文が、最後の行に1〜2字だけ残らない（幅320px・390px）", bad.length === 0, bad.join(" | ")); }
+
   // 3-9 色だけで分けない：たどった線は点線・まちがいの角は✕・思い出しは✓✕点線（CSS の印）
   check("色だけで分けない：たどった線は点線、まちがいの角は✕、思い出しは✓・✕・点線の枠", /\.wk\{[^}]*stroke-dasharray:3\.2 2/.test(html) && /\.nd\.ng::after\{content:"✕"/.test(html) && /\.item\.got::after\{content:"✓"/.test(html) && /\.item\.miss\{outline:4px dashed/.test(html));
   check("色の見分けを助ける設定で、道の線の色を青と橙に替える", /html\.a11y-cvd\{--route:#a34a00/.test(html));
