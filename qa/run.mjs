@@ -323,6 +323,11 @@ try {
   await w.click("#back");
   for (const fs of ["3"]) { await w.evaluate((v) => fsSet(+v), fs); }
   check("文字「とても大きい」でも幅320pxで横にはみ出さない", (await w.evaluate(() => document.documentElement.scrollWidth)) <= 320);
+  // 「目的地は 家から見て左下のほう」が「のほ／う」と1字だけ次の行へ落ちない（文字「とても大きい」・幅320px・覚え方のコツ「目的地の方向」）
+  await w.evaluate(() => __mm.save((s) => { s.tut = true; s.runs.p = { mode: "p", date: __mm.todayKey(), list: [MM.freeWalk(2)], res: [], cur: { i: 0, stage: "watch", pos: 0, miss: 0, hints: 0, wrong: 0, sel: [] }, id: "x12345", a0: [] }; }));
+  await w.evaluate(() => __mm.play("p"));
+  const exTops = await w.evaluate(() => { const e = document.querySelector(".tip .ex"); if (!e) return null; const t = e.firstChild, o = {}; for (let i = 0; i < t.length; i++) { const r = document.createRange(); r.setStart(t, i); r.setEnd(t, i + 1); const q = r.getClientRects()[0]; if (q) (o[Math.round(q.top)] = o[Math.round(q.top)] || []).push(t.data[i]); } return Object.values(o).map((a) => a.join("")); });
+  check("覚え方のコツの例が、1字だけ次の行に落ちない（幅320px・文字とても大きい）", exTops && exTops.length >= 1 && exTops.every((l) => l.replace(/\s/g, "").length >= 2), JSON.stringify(exTops));
   await w.context().close();
 
   // 3-9 色だけで分けない：たどった線は点線・まちがいの角は✕・思い出しは✓✕点線（CSS の印）
