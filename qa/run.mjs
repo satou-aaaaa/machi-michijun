@@ -108,6 +108,10 @@ const server = createServer((req, res) => { let f = decodeURIComponent(new URL(r
 await new Promise((r) => server.listen(0, "127.0.0.1", r));
 const url = `http://127.0.0.1:${server.address().port}/`;
 const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
+// 0時をまたぐ実行でも、検査の「今日」とページの「今日」がずれないよう、どの context も始めに決めた今日の昼で時計を止める（shared-workflows incidents/2026-12-01-qa-midnight-crossing.md）
+const PIN_DAY = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
+const unpinnedBrowser = Object.create(browser);
+{ const nc = browser.newContext.bind(browser); unpinnedBrowser.newContext = nc; browser.newContext = async (o) => { const c = await nc(o); await c.clock.setFixedTime(new Date(PIN_DAY + "T03:00:00Z")); return c; }; }
 const errors = [];
 async function newPage(opt = {}) {
   const ctx = await browser.newContext({ viewport: { width: opt.w || 375, height: 760 }, reducedMotion: "reduce" });
@@ -355,7 +359,7 @@ try {
     await pb.context().close(); }
 
   // 3-10 引き継ぎ
-  await checkTransfer({ browser, url, game: "machi-michijun", sample: { "michijun-v1": JSON.stringify({ ...s1, tut: true }), "michijun-fs": "3" }, check, open: async (pg) => { await firstClose(pg); } });
+  await checkTransfer({ browser: unpinnedBrowser, url, game: "machi-michijun", sample: { "michijun-v1": JSON.stringify({ ...s1, tut: true }), "michijun-fs": "3" }, check, open: async (pg) => { await firstClose(pg); } });
 } catch (e) {
   check("ブラウザで通しで遊ぶ（途中で止まった）", false, e.stack || String(e));
 }
